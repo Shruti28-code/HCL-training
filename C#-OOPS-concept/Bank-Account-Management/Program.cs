@@ -1,138 +1,163 @@
-
 using System;
 
-class BankAccount
+abstract class BankAccount
 {
-    protected int custId;
-    protected string custName;
-    protected string city;
-    protected string accountNo;
-    protected double balance;
+    public int accNo;
+    public string name;
+    public double bal = 0;
 
     public void inputData()
     {
-        Console.Write("Enter Customer ID: ");
-        custId = Convert.ToInt32(Console.ReadLine());
+        Console.WriteLine("Enter account no");
+        accNo = int.Parse(Console.ReadLine());
 
-        Console.Write("Enter Customer Name: ");
-        custName = Console.ReadLine();
-
-        Console.Write("Enter City: ");
-        city = Console.ReadLine();
-
-        Console.Write("Enter Account Number: ");
-        accountNo = Console.ReadLine();
-
-        Console.Write("Enter Initial Balance: ");
-        balance = Convert.ToDouble(Console.ReadLine());
+        Console.WriteLine("Enter name");
+        name = Console.ReadLine();
     }
 
     public void displayData()
     {
-        Console.WriteLine("\n--- Customer Details ---");
-        Console.WriteLine("Customer ID: " + custId);
-        Console.WriteLine("Name: " + custName);
-        Console.WriteLine("City: " + city);
-        Console.WriteLine("Account Number: " + accountNo);
-        Console.WriteLine("Balance: " + balance);
+        Console.WriteLine("Name " + name);
+        Console.WriteLine("Account no. " + accNo);
+        Console.WriteLine("Balance " + bal);
     }
 
-    public void deposit()
-    {
-        Console.Write("Enter deposit amount: ");
-        double amount = Convert.ToDouble(Console.ReadLine());
-
-        if (amount > 0)
-        {
-            balance += amount;
-            Console.WriteLine("Amount deposited successfully!");
-        }
-        else
-        {
-            Console.WriteLine("Invalid amount!");
-        }
-    }
-
-    public virtual void withdraw()
-    {
-        Console.Write("Enter withdrawal amount: ");
-        double amount = Convert.ToDouble(Console.ReadLine());
-
-        if (amount > 0 && amount <= balance)
-        {
-            balance -= amount;
-            Console.WriteLine("Withdrawal successful!");
-        }
-        else
-        {
-            Console.WriteLine("Insufficient balance!");
-        }
-    }
+    public abstract void deposit();
+    public abstract void withdraw();
 }
 
 class SavingAccount : BankAccount
 {
     public override void withdraw()
     {
-        Console.Write("Enter withdrawal amount: ");
-        double amount = Convert.ToDouble(Console.ReadLine());
+        Console.WriteLine("Enter amount");
+        int amt = int.Parse(Console.ReadLine());
 
-        if (amount > 0 && balance - amount >= 1000)
+        if (amt > bal)
         {
-            balance -= amount;
-            Console.WriteLine("Withdrawal successful!");
+            Console.WriteLine("Insufficient balance");
+        }
+        else if (bal - amt < 1000)
+        {
+            Console.WriteLine("Balance must be more than or equal to thousand");
         }
         else
         {
-            Console.WriteLine("Minimum balance of 1000 must be maintained!");
+            bal = bal - amt;
+            Console.WriteLine("Current balance is " + bal);
+        }
+    }
+
+    public override void deposit()
+    {
+        Console.WriteLine("Enter amount");
+        int amt = int.Parse(Console.ReadLine());
+
+        bal = bal + amt;
+        Console.WriteLine("Current balance is " + bal);
+    }
+}
+
+class CurrentAccount : BankAccount
+{
+    public override void deposit()
+    {
+        Console.WriteLine("Enter amount");
+        int amt = int.Parse(Console.ReadLine());
+
+        bal = bal + amt;
+        Console.WriteLine("Current balance is " + bal);
+    }
+
+    public override void withdraw()
+    {
+        Console.WriteLine("Enter amount");
+        int amt = int.Parse(Console.ReadLine());
+
+        if (amt <= bal)
+        {
+            bal = bal - amt;
+            Console.WriteLine("Current balance is " + bal);
+        }
+        else
+        {
+            Console.WriteLine("Cannot withdraw");
         }
     }
 }
 
-class Program
+class Helloworld
 {
-    static void Main()
+    public static void Main(string[] args)
     {
-        SavingAccount account = new SavingAccount();
+        SavingAccount obj = new SavingAccount();
+        CurrentAccount obj2 = new CurrentAccount();
 
-        account.inputData();
+        Console.WriteLine("Enter S for Saving Account and C for Current Account");
+
+        char ch = char.ToUpper(Console.ReadKey().KeyChar);
+        Console.WriteLine();
 
         int choice;
 
-        do
+        while (true)
         {
-            Console.WriteLine("\n--- BANK MENU ---");
-            Console.WriteLine("1. Show Customer Data");
-            Console.WriteLine("2. Deposit");
-            Console.WriteLine("3. Withdraw");
-            Console.WriteLine("0. Exit");
+            Console.WriteLine("\n1. Input customer data");
+            Console.WriteLine("2. Show customer data");
+            Console.WriteLine("3. Deposit");
+            Console.WriteLine("4. Withdraw");
+            Console.WriteLine("5. Exit");
 
-            Console.Write("Enter your choice: ");
-            choice = Convert.ToInt32(Console.ReadLine());
+            choice = int.Parse(Console.ReadLine());
 
             switch (choice)
             {
                 case 1:
-                    account.displayData();
+                    if (ch == 'S')
+                        obj.inputData();
+                    else if (ch == 'C')
+                        obj2.inputData();
+                    else
+                        Console.WriteLine("Invalid account type");
                     break;
 
                 case 2:
-                    account.deposit();
+                    if (ch == 'S')
+                        obj.displayData();
+                    else if (ch == 'C')
+                        obj2.displayData();
+                    else
+                        Console.WriteLine("Invalid account type");
                     break;
 
                 case 3:
-                    account.withdraw();
+                    if (ch == 'S')
+                        obj.deposit();
+                    else if (ch == 'C')
+                        obj2.deposit();
+                    else
+                        Console.WriteLine("Invalid account type");
                     break;
 
-                case 0:
-                    Console.WriteLine("Thank you!");
+                case 4:
+                    if (ch == 'S')
+                        obj.withdraw();
+                    else if (ch == 'C')
+                        obj2.withdraw();
+                    else
+                        Console.WriteLine("Invalid account type");
                     break;
+
+                case 5:
+                    return;
 
                 default:
-                    Console.WriteLine("Invalid choice!");
+                    Console.WriteLine("Invalid choice");
                     break;
             }
-
-        } while (choice != 0);
+        }
     }
 }
+
+
+
